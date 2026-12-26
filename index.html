@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Nervozni blokovi</title>
 <meta name="claude:search" content="A falling-block puzzle game in Serbian, in the style of Tetris. The player moves, rotates, holds and drops pieces to clear lines in marathon, 40-line sprint or two-minute mode, by keyboard or touch. Glossy coloured blocks with nervous little eyes sit in a dark well on a deep red page.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Blokovi">
@@ -273,7 +273,10 @@ let wake;const awake=()=>{if(S.st=='play')navigator.wakeLock?.request('screen').
 addEventListener('pagehide',save);
 addEventListener('blur',()=>{letGo();if(S.st=='play')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.st=='play')pause();save()}});
 $('hold').parentNode.onclick=()=>hold();
-document.addEventListener('gesturestart',e=>e.preventDefault());
+// iOS ne sme da zumira: ni stipanjem ni duplim tapom
+for(const t of['gesturestart','gesturechange','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+let tapT=-1e9;document.addEventListener('touchend',e=>{const t=performance.now(),b=e.target.closest('button')||e.target.closest('.box:has(#hold)'),quick=t-tapT<500;tapT=t;
+ if(!e.cancelable)return;if(!b)e.preventDefault();else if(quick){e.preventDefault();const c=e.changedTouches[0];if(b.contains(document.elementFromPoint(c.clientX,c.clientY)))b.click()}},{passive:false});
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#veil'))e.preventDefault()},{passive:false});
 document.addEventListener('touchend',()=>{if(ac&&ac.state!='running')audio()});
 // Prst radi po celom ekranu: levo-desno pomera, dodir okrece, trzaj dole baca, sporo dole spusta, trzaj gore cuva
