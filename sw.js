@@ -27,7 +27,7 @@ self.addEventListener('fetch', e => {
   } else if (u.origin === location.origin) {
     e.respondWith((async () => {
       try {
-        const res = await fetch(r, { signal: AbortSignal.timeout(4000) });
+        const res = await fetch(r.url, { cache: 'no-cache', signal: AbortSignal.timeout(4000) });
         if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(NAME).then(c => c.put(r, copy))); }
         return res;
       } catch (err) {
